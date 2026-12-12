@@ -1,0 +1,79 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lịch cúp điện</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png">
+<meta name="theme-color" content="#0f172a">
+<style>
+:root{--bg:#f8fafc;--fg:#0f172a;--card:#fff;--bd:#e2e8f0}
+@media(prefers-color-scheme:dark){:root{--bg:#0f172a;--fg:#f1f5f9;--card:#1e293b;--bd:#334155}}
+*{box-sizing:border-box}
+body{margin:auto;padding:16px;font:16px system-ui,sans-serif;background:var(--bg);color:var(--fg);max-width:560px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin:12px 0}
+.hot{border-left:6px solid #ef4444}.warn{border-left:6px solid #f59e0b}.ok{border-left:6px solid #22c55e}.done{opacity:.6;border-left:6px solid #94a3b8}
+label{display:block;margin:10px 0 4px;font-size:14px;opacity:.8}
+select,input[type=text]{width:100%;padding:10px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--fg);font:inherit}
+.btn{display:block;width:100%;text-align:center;padding:12px;border:0;border-radius:10px;background:#2563eb;color:#fff;text-decoration:none;margin:8px 0;font:inherit;cursor:pointer}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:#3b82f6;color:#fff;margin-left:6px}
+.tag.d{background:#64748b}.tag.r{background:#f59e0b}
+small{opacity:.7}summary{font-weight:600;cursor:pointer}
+.row{display:flex;gap:8px;align-items:center;margin-top:10px}
+</style></head><body>
+<h2>⚡ Lịch cúp điện</h2>
+<div class="card"><details id="set" open><summary>⚙️ Cài đặt khu vực</summary>
+<label>Khu vực (huyện/thành phố)</label><select id="src"></select>
+<label>Phường / xã của bạn</label><input type="text" id="ward" list="wl" placeholder="VD: Khánh Hậu"><datalist id="wl"></datalist>
+<label>Từ khóa thêm (tên đường, khu phố… tùy chọn)</label><input type="text" id="kw" placeholder="VD: quốc lộ 62">
+<label>Xem lịch trong vòng</label><select id="days"><option value="1">1 ngày</option><option value="2">2 ngày</option><option value="3">3 ngày</option><option value="5">5 ngày</option><option value="7">7 ngày</option></select>
+<div class="row"><input type="checkbox" id="done"><label for="done" style="margin:0">Hiện cả lịch đã thực hiện</label></div>
+</details></div>
+<div id="list">Đang tải…</div><small id="upd"></small>
+<div class="card"><b>🔔 Nhận thông báo trên điện thoại</b><br>
+<small>Cài app ntfy (miễn phí) rồi bấm đăng ký. Thông báo chỉ gửi theo phường/xã đã chọn, tối đa 5 ngày trước, mỗi ngày một lần.</small>
+<a class="btn" id="sub" href="#">Đăng ký thông báo khu vực này</a>
+<button class="btn" id="test" style="background:#16a34a">Gửi thông báo thử</button>
+<div id="res"><small></small></div><small>Topic: <span id="tp"></span></small>
+<a class="btn" style="background:#475569" href="https://play.google.com/store/apps/details?id=io.heckel.ntfy">Tải ntfy – Android</a>
+<a class="btn" style="background:#475569" href="https://apps.apple.com/app/ntfy/id1625396347">Tải ntfy – iPhone</a></div>
+<script>
+const $=id=>document.getElementById(id),LS="cupdien.v2";
+const slug=s=>s.toLowerCase().replace(/đ/g,"d").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+let S=Object.assign({src:"tan-an",ward:"Khánh Hậu",kw:"",days:"5",done:false},JSON.parse(localStorage.getItem(LS)||"{}"));
+let D={sources:[],prefix:""};
+const save=()=>{localStorage.setItem(LS,JSON.stringify(S))};
+const topic=()=>D.prefix+"-"+S.src+(slug(S.ward)?"-"+slug(S.ward):"");
+function render(){
+ const src=D.sources.find(s=>s.id==S.src);
+ $("tp").textContent=D.prefix?topic():"";
+ if(!src){$("list").innerHTML='<div class="card">Chưa có dữ liệu cho khu vực này.</div>';return}
+ $("wl").innerHTML=Object.values(src.wards).sort().map(n=>`<option value="${n}">`).join("");
+ const t0=new Date();t0.setHours(0,0,0,0);const ws=slug(S.ward),kw=S.kw.trim().toLowerCase();
+ const rows=src.items.map(i=>({...i,n:Math.round((new Date(i.date+"T00:00:00")-t0)/864e5)}))
+  .filter(i=>i.n>=0&&i.n<=+S.days&&(S.done||!/đã thực hiện/i.test(i.status))
+   &&(!ws||Object.keys(i.wards||{}).includes(ws)||slug(i.area).includes(ws))
+   &&(!kw||i.area.toLowerCase().includes(kw)||i.reason.toLowerCase().includes(kw)))
+  .sort((a,b)=>a.n-b.n);
+ $("list").innerHTML=rows.length?rows.map(i=>{const dn=/đã thực hiện/i.test(i.status),run=/đang/i.test(i.status);
+  const cls=dn?"done":i.n<=1?"hot":"warn",d=i.date.split("-").reverse().slice(0,2).join("/");
+  return `<div class="card ${cls}"><b>${d} · ${i.n==0?"HÔM NAY":i.n==1?"NGÀY MAI":"còn "+i.n+" ngày"}</b><span class="tag ${dn?"d":run?"r":""}">${i.status}</span><br>${i.time}<br>${i.area}<br><small>${i.reason}</small></div>`}).join("")
+  :`<div class="card ok">✅ Không có lịch cúp điện${S.ward?" ở "+S.ward:""} trong ${S.days} ngày tới.</div>`;
+}
+function init(){
+ $("src").innerHTML=D.sources.map(s=>`<option value="${s.id}">${s.name}</option>`).join("");
+ if(!D.sources.find(s=>s.id==S.src)&&D.sources[0])S.src=D.sources[0].id;
+ $("src").value=S.src;$("ward").value=S.ward;$("kw").value=S.kw;$("days").value=S.days;$("done").checked=S.done;
+ if(localStorage.getItem(LS))$("set").open=false;
+ render();
+}
+for(const [id,k,ev] of [["src","src","change"],["ward","ward","input"],["kw","kw","input"],["days","days","change"],["done","done","change"]])
+ $(id).addEventListener(ev,e=>{S[k]=id=="done"?e.target.checked:e.target.value;save();render()});
+$("sub").onclick=e=>{e.preventDefault();const t=topic();
+ location.href="ntfy://ntfy.sh/"+t;setTimeout(()=>{if(!document.hidden)location.href="https://ntfy.sh/"+t},1200)};
+$("test").onclick=async()=>{const r=document.querySelector("#res small"),b=$("test"),t=topic();
+ b.disabled=true;r.textContent="Đang gửi…";
+ try{const x=await fetch("https://ntfy.sh",{method:"POST",body:JSON.stringify({topic:t,title:"⚡ Thử thông báo",message:"Khu vực: "+(S.ward||"cả huyện")+". Nếu thấy tin này thì thông báo đã hoạt động.",priority:4,tags:["white_check_mark"]})});
+  r.textContent=x.ok?"✅ Đã gửi tới topic "+t+". Nếu điện thoại không hiện: kiểm tra app ntfy đã đăng ký đúng topic này, cho phép thông báo và đặt pin 'Không hạn chế'.":"❌ Lỗi "+x.status}
+ catch(e){r.textContent="❌ Không gửi được, kiểm tra mạng."}b.disabled=false};
+fetch("data.json?"+Date.now()).then(r=>r.json()).then(d=>{D=d;$("upd").textContent="Cập nhật: "+d.updated;init()})
+ .catch(()=>{$("list").textContent="Chưa có dữ liệu. Hãy chạy workflow trong tab Actions."});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+</script></body></html>
