@@ -121,6 +121,18 @@ $("test").onclick=async()=>{const r=document.querySelector("#res small"),b=$("te
   r.textContent=x.ok?(rs.length?"✅ Đã gửi "+rs.length+" lịch hiện có":"✅ Đã gửi tin thử (hiện chưa có lịch)")+" tới topic "+t+". Nếu điện thoại không hiện: kiểm tra app ntfy đã đăng ký đúng topic này, cho phép thông báo và đặt pin 'Không hạn chế'.":"❌ Lỗi "+x.status}
  catch(e){r.textContent="❌ Không gửi được, kiểm tra mạng."}b.disabled=false};
 const norm=s=>("-"+slug(s)+"-").replace(/-duong-/g,"-").replace(/-ql-/g,"-quoc-lo-").replace(/-tl-/g,"-tinh-lo-");
+async function getj(u){const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
+ try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw 0;return await r.json()}finally{clearTimeout(t)}}
+async function geocode(la,lo){
+ try{const r=await getj(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=18&accept-language=vi&lat=${la}&lon=${lo}`);if(r.address)return r}catch(e){}
+ try{const f=(await getj(`https://photon.komoot.io/reverse?lat=${la}&lon=${lo}`)).features[0].properties;
+  return{address:{road:f.street||(f.osm_key=="highway"?f.name:""),suburb:f.district,quarter:f.locality,city:f.city},
+   display_name:[f.name,f.street,f.locality,f.district,f.city,f.state].filter(Boolean).join(", ")}}catch(e){}
+ try{const b=await getj(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${la}&longitude=${lo}&localityLanguage=vi`);
+  const ad=(b.localityInfo&&b.localityInfo.administrative||[]).map(x=>x.name);
+  return{address:{quarter:b.locality,suburb:ad[ad.length-1]||b.city,village:b.locality,city:b.city},
+   display_name:[b.locality,b.city,b.principalSubdivision].filter(Boolean).join(", ")}}catch(e){}
+ return{failed:true}}
 async function chk(k){
  const i=CUR[k],box=$("chk"+k);
  if(!navigator.geolocation){box.textContent="Trình duyệt không hỗ trợ định vị.";return}
@@ -129,7 +141,8 @@ async function chk(k){
   const p=await new Promise((ok,er)=>navigator.geolocation.getCurrentPosition(ok,er,{enableHighAccuracy:true,timeout:20000}));
   const {latitude:la,longitude:lo,accuracy:ac}=p.coords;
   box.textContent="Đang tra địa chỉ…";
-  const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=18&accept-language=vi&lat=${la}&lon=${lo}`).then(r=>r.json());
+  const r=await geocode(la,lo);
+  if(r.failed){box.innerHTML=`⚠️ Lấy được vị trí nhưng không tra được địa chỉ (dịch vụ bản đồ bị chặn hoặc mất mạng). <a href="https://maps.google.com/?q=${la},${lo}" target="_blank">Xem vị trí của bạn trên Google Maps</a> rồi đối chiếu với tên đường ở trên.`;return}
   const a=r.address||{},A=norm(i.area),W=Object.keys(i.wards||{});
   const wardC=["suburb","city_district","quarter","village","town","municipality"].map(k=>a[k]).filter(Boolean);
   const strongC=["road","neighbourhood","hamlet","quarter"].map(k=>a[k]).filter(Boolean);
