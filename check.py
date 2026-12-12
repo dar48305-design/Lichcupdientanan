@@ -90,6 +90,7 @@ def notify(topic, title, msg, urgent):
             "priority": 4 if urgent else 3, "tags": ["zap"]}
     if pages_url():
         body["click"] = pages_url()
+        body["actions"] = [{"action": "view", "label": "Mở lịch cúp điện", "url": pages_url(), "clear": True}]
     requests.post("https://ntfy.sh", timeout=30, json=body).raise_for_status()
 
 def main():
