@@ -147,11 +147,17 @@ async function chk(k){
   const wardC=["suburb","city_district","quarter","village","town","municipality"].map(k=>a[k]).filter(Boolean);
   const strongC=["road","neighbourhood","hamlet","quarter"].map(k=>a[k]).filter(Boolean);
   const strong=strongC.filter(v=>{const n=norm(v);return n.length>6&&A.includes(n)});
-  const wardOK=wardC.some(v=>W.includes(wk(v)))||strong.length>0&&!W.length;
+  let mine=wardC.map(wk),src="bản đồ";
+  if(!mine.length&&wk(S.ward)){mine=[wk(S.ward)];src="phường bạn đã chọn trong Cài đặt, vì bản đồ miễn phí không cho biết phường"}
+  const wardOK=mine.some(w=>W.includes(w));
+  let rest=slug(i.area);W.forEach(w=>{rest=rest.split(w).join(" ")});
+  const wide=!rest.split("-").filter(x=>x&&!["phuong","xa","tinh","tay","ninh","thanh","pho","tp","va","huyen","thi","tran","long","an"].includes(x)).length;
   let v;
   if(strong.length)v=`✅ <b>Nhiều khả năng nằm trong khu vực cúp điện</b> (khớp: ${esc(strong.join(", "))}).`;
-  else if(wardOK)v="⚠️ <b>Cùng phường/xã với lịch cúp điện</b>, nhưng lịch ghi theo đường/khu phố nên chưa xác định chắc vị trí của bạn. Hãy đối chiếu với tên đường ở trên.";
+  else if(wardOK&&wide)v=`✅ <b>Lịch áp dụng cho cả phường/xã bạn đang ở</b> (căn cứ: ${src}).`;
+  else if(wardOK)v=`⚠️ <b>Cùng phường/xã với lịch cúp điện</b> (căn cứ: ${src}), nhưng lịch chỉ áp dụng cho một số đường/khu phố nên chưa chắc nhà bạn bị ảnh hưởng. Hãy đối chiếu tên đường và khu phố ở trên.`;
   else if(!W.length)v="❓ Lịch không ghi rõ phường/xã nên không thể so sánh tự động.";
+  else if(!mine.length)v="❓ Không xác định được phường/xã của vị trí hiện tại. Hãy chọn phường trong Cài đặt rồi thử lại.";
   else v="❌ <b>Có vẻ không thuộc phường/xã trong lịch</b> ("+esc(Object.values(i.wards).join(", "))+").";
   box.innerHTML=`${v}<br><small>Vị trí: ${esc(r.display_name||"không rõ")} (sai số ~${Math.round(ac)}m). Kết quả chỉ mang tính tham khảo: dữ liệu bản đồ có thể chưa cập nhật tên phường mới sau sáp nhập.</small>`;
  }catch(e){box.textContent=e&&e.code==1?"Bạn chưa cho phép truy cập vị trí.":"Không kiểm tra được vị trí ("+(e.message||"lỗi")+")."}
