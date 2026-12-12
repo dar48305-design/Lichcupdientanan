@@ -87,6 +87,7 @@ function card(i,k){
  <div style="margin-top:6px">${chips}</div><div class="area">📍 ${esc(i.area)}</div><small>🔧 ${esc(i.reason)}</small>
  <button class="btn s" onclick="chk(${k})">📍 Kiểm tra vị trí của tôi</button><div class="chk" id="chk${k}"></div></div>`;
 }
+const PAGE=location.href.split("#")[0].split("?")[0];
 const dmy=d=>String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0");
 const dlab=i=>{const d=new Date(i.date+"T00:00:00");return WD[d.getDay()]+" "+dmy(d)};
 function render(){
@@ -144,7 +145,7 @@ $("test").onclick=async()=>{const r=document.querySelector("#res small"),b=$("te
  b.disabled=true;r.textContent="Đang gửi…";
  const title=rs.length?`[THỬ] Cúp điện ${lab(rs[0].n).toLowerCase()} · ${S.ward||"khu vực"}`:"[THỬ] Thông báo hoạt động";
  const msg=rs.length?build(rs):"Hiện chưa có lịch cúp điện nào trong 5 ngày tới"+(S.ward?" ở "+S.ward:"")+". Khi có lịch, bạn sẽ nhận thông báo như thế này.";
- try{const x=await fetch("https://ntfy.sh",{method:"POST",body:JSON.stringify({topic:t,title,message:msg,priority:4,tags:["zap"]})});
+ try{const x=await fetch("https://ntfy.sh",{method:"POST",body:JSON.stringify({topic:t,title,message:msg,priority:4,tags:["zap"],click:PAGE,actions:[{action:"view",label:"Mở lịch cúp điện",url:PAGE,clear:true}]})});
   r.textContent=x.ok?(rs.length?"✅ Đã gửi "+rs.length+" lịch hiện có":"✅ Đã gửi tin thử (hiện chưa có lịch)")+" tới topic "+t+". Nếu điện thoại không hiện: kiểm tra app ntfy đã đăng ký đúng topic này, cho phép thông báo và đặt pin 'Không hạn chế'.":"❌ Lỗi "+x.status}
  catch(e){r.textContent="❌ Không gửi được, kiểm tra mạng."}b.disabled=false};
 const norm=s=>("-"+slug(s)+"-").replace(/-duong-/g,"-").replace(/-ql-/g,"-quoc-lo-").replace(/-tl-/g,"-tinh-lo-");
