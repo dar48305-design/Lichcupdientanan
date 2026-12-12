@@ -4,52 +4,61 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png">
 <meta name="theme-color" content="#0f172a">
 <style>
-:root{--bg:#f1f5f9;--fg:#0f172a;--sub:#475569;--card:#fff;--bd:#cbd5e1;--hot:#dc2626;--warn:#d97706;--ok:#16a34a;--pri:#1d4ed8}
-@media(prefers-color-scheme:dark){:root{--bg:#0b1220;--fg:#f8fafc;--sub:#cbd5e1;--card:#1a2436;--bd:#3b4a63;--hot:#f87171;--warn:#fbbf24;--ok:#4ade80;--pri:#3b82f6}}
+:root{--bg:#eef2f4;--fg:#0e1a24;--sub:#4a5a68;--card:#fff;--bd:#d3dce2;--hot:#c8321e;--warn:#b86e00;--ok:#1f7a4d;--pri:#0f5d73;--pri-fg:#fff;--tint-hot:#fbeae7;--tint-warn:#fbf0dc}
+@media(prefers-color-scheme:dark){:root{--bg:#0a1319;--fg:#f2f6f8;--sub:#b4c2cc;--card:#14212b;--bd:#2c3d4a;--hot:#ff8a76;--warn:#ffc15a;--ok:#5fd39b;--pri:#4cc0dc;--pri-fg:#04202a;--tint-hot:#2a1714;--tint-warn:#2a2010}}
 *{box-sizing:border-box}
-html{font-size:20px}
-body{margin:auto;padding:14px 14px 40px;max-width:620px;font-family:system-ui,sans-serif;line-height:1.5;background:var(--bg);color:var(--fg)}
-h1{font-size:1.7rem;margin:0;line-height:1.2}h2{font-size:1.25rem;margin:0 0 8px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
-.sub{color:var(--sub);font-size:1rem}
-.gear{border:2px solid var(--bd);background:var(--card);color:var(--fg);border-radius:14px;padding:8px 12px;font:inherit;font-size:1rem;font-weight:700;min-height:56px}
-.card{background:var(--card);border:2px solid var(--bd);border-radius:18px;padding:16px;margin:14px 0}
-.card.hot{border-left:10px solid var(--hot)}.card.warn{border-left:10px solid var(--warn)}.card.ok{border-left:10px solid var(--ok)}.card.done{opacity:.7;border-left:10px solid var(--bd)}
-.banner{font-size:1.5rem;font-weight:800;line-height:1.3}
-.pill{display:inline-block;font-size:.85rem;font-weight:800;padding:2px 12px;border-radius:99px;background:var(--hot);color:#fff}
-.warn .pill{background:var(--warn);color:#111}.done .pill{background:var(--sub)}
-.date{font-size:1.45rem;font-weight:800;margin-top:6px}
-.time{font-size:2.3rem;font-weight:900;line-height:1.2;margin:2px 0 6px}
-.tag{display:inline-block;font-size:.9rem;font-weight:700;padding:2px 12px;border-radius:99px;background:var(--pri);color:#fff;vertical-align:middle}
-h3{font-size:1.1rem;margin:16px 0 4px;padding-top:12px;border-top:2px solid var(--bd)}
-.loc{font-weight:800;font-size:1.05rem;margin:10px 0 2px;color:var(--sub)}.loc.mine{color:var(--fg)}
-.loc.mine::after{content:" · khu vực của bạn";color:var(--pri);font-size:.9rem}
-ul{margin:2px 0 0;padding-left:1.3rem}li{font-size:1.05rem;margin:3px 0}
-.why{color:var(--sub);font-size:1rem;margin-top:10px}
-.btn{display:block;width:100%;text-align:center;padding:14px;min-height:56px;border:0;border-radius:14px;background:var(--pri);color:#fff;text-decoration:none;margin:12px 0 0;font:inherit;font-weight:700;cursor:pointer}
-.btn.g{background:#15803d}.btn.n{background:var(--card);color:var(--fg);border:2px solid var(--bd)}
-.chk{font-size:1rem;margin-top:10px}
+html{font-size:18px;-webkit-text-size-adjust:100%}
+body{margin:0 auto;padding:16px 16px 48px;max-width:560px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45;background:var(--bg);color:var(--fg)}
+h1{font-size:1.5rem;margin:0;line-height:1.2;white-space:nowrap}
+h2{font-size:1.15rem;margin:0 0 4px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.top>div{min-width:0}
+.sub{color:var(--sub);font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gear{flex:none;border:2px solid var(--bd);background:var(--card);color:var(--fg);border-radius:12px;padding:0 14px;font:inherit;font-size:.95rem;font-weight:700;min-height:48px;white-space:nowrap}
+.card{background:var(--card);border:2px solid var(--bd);border-radius:16px;padding:16px;margin:0 0 14px}
+.card.hot{border-color:var(--hot)}.card.warn{border-color:var(--warn)}.card.ok{border-color:var(--ok)}.card.done{opacity:.7}
+.banner{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:16px;margin:0 0 14px;font-size:1.2rem;font-weight:800;line-height:1.25}
+.banner.hot{background:var(--tint-hot);color:var(--hot)}.banner.warn{background:var(--tint-warn);color:var(--warn)}
+.banner svg{flex:none;width:28px;height:28px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.when{font-size:1.05rem;font-weight:800;white-space:nowrap}
+.hot .when{color:var(--hot)}.warn .when{color:var(--warn)}.done .when{color:var(--sub)}
+.tag{flex:none;font-size:.85rem;font-weight:700;padding:3px 12px;border-radius:99px;border:2px solid var(--bd);color:var(--sub);white-space:nowrap}
+.time{display:flex;align-items:baseline;gap:8px;margin:6px 0 0;white-space:nowrap;font-variant-numeric:tabular-nums}
+.time b{font-size:2.05rem;font-weight:900;line-height:1.15;letter-spacing:-.01em}
+.time i{font-style:normal;font-size:1.3rem;font-weight:700;color:var(--sub)}
+.date{font-size:1.05rem;color:var(--sub);font-weight:600;margin-top:2px}
+.area{margin-top:14px;padding-top:12px;border-top:2px solid var(--bd)}
+.loc{font-weight:800;font-size:1rem;margin:10px 0 2px;color:var(--sub)}.loc:first-child{margin-top:0}
+.loc.mine{color:var(--fg)}
+.loc.mine{white-space:nowrap}.loc.mine::after{margin-left:6px;content:"· của bạn";color:var(--pri);font-weight:700;font-size:.9rem}
+ul{margin:2px 0 0;padding-left:1.2rem}li{font-size:1rem;margin:3px 0;overflow-wrap:anywhere}
+.why{color:var(--sub);font-size:.95rem;margin-top:12px}
+.btn{display:block;width:100%;text-align:center;padding:12px;min-height:52px;border:0;border-radius:12px;background:var(--pri);color:var(--pri-fg);text-decoration:none;margin:12px 0 0;font:inherit;font-weight:700;cursor:pointer}
+.btn.g{background:var(--ok);color:#fff}.btn.n{background:var(--card);color:var(--fg);border:2px solid var(--bd)}
+.chk{font-size:.95rem;margin-top:10px}
 label{display:block;margin:14px 0 4px;font-weight:700}
-select,input[type=text]{width:100%;padding:12px;min-height:52px;border-radius:12px;border:2px solid var(--bd);background:var(--bg);color:var(--fg);font:inherit}
+select,input[type=text]{width:100%;padding:12px;min-height:50px;border-radius:12px;border:2px solid var(--bd);background:var(--bg);color:var(--fg);font:inherit}
 .row{display:flex;gap:12px;align-items:center;margin-top:14px}.row label{margin:0}
-input[type=checkbox]{width:28px;height:28px;flex:none}
-small,.small{font-size:.9rem;color:var(--sub)}summary{font-weight:800;font-size:1.1rem;cursor:pointer;min-height:44px}
-.hide{display:none}.upd{text-align:center}
+input[type=checkbox]{width:26px;height:26px;flex:none}
+small,.small{font-size:.88rem;color:var(--sub)}summary{font-weight:800;font-size:1.05rem;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.hide{display:none}.upd{text-align:center;margin-top:20px}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
 </style></head><body>
 <div id="mainv">
-<div class="top"><div><h1>⚡ Lịch cúp điện</h1><div class="sub" id="where"></div></div><button class="gear" id="gear">⚙️<br>Cài đặt</button></div>
+<div class="top"><div><h1>Lịch cúp điện</h1><div class="sub" id="where"></div></div><button class="gear" id="gear">Cài đặt</button></div>
 <div id="list">Đang tải…</div><p class="small upd" id="upd"></p>
 </div>
 <div id="setv" class="hide">
-<div class="top"><h1>⚙️ Cài đặt</h1></div>
+<div class="top"><h1>Cài đặt</h1></div>
 <button class="btn n" id="back" style="margin:0">← Quay lại lịch cúp điện</button>
-<div class="card"><h2>📍 Khu vực và thời gian xem</h2>
+<div class="card"><h2>Khu vực và thời gian xem</h2>
 <label>Huyện / thành phố</label><select id="src"></select>
 <label>Phường / xã của bạn</label><select id="ward"></select>
 <input type="text" id="wardx" placeholder="Nhập tên phường/xã" style="display:none;margin-top:8px">
 <label>Xem lịch trong vòng</label><select id="days"><option value="1">1 ngày</option><option value="2">2 ngày</option><option value="3">3 ngày</option><option value="5">5 ngày</option><option value="7">7 ngày</option></select>
 <div class="row"><input type="checkbox" id="done"><label for="done">Hiện cả lịch đã thực hiện</label></div></div>
-<div class="card"><h2>🔔 Thông báo</h2>
+<div class="card"><h2>Thông báo</h2>
 <div id="wat" class="chk" style="color:var(--warn);font-weight:700"></div><label>Giờ nhận thông báo mỗi ngày</label><select id="hour"></select>
 <div class="row"><input type="checkbox" id="simple"><label for="simple">Tin ngắn gọn (chỉ ngày và giờ)</label></div>
 <small>Đổi giờ hoặc kiểu tin thì bấm đăng ký lại.</small>
@@ -59,11 +68,8 @@ small,.small{font-size:.9rem;color:var(--sub)}summary{font-weight:800;font-size:
 <small>Topic: <span id="tp"></span></small>
 <a class="btn n" href="https://play.google.com/store/apps/details?id=io.heckel.ntfy">Tải ntfy – Android</a>
 <a class="btn n" href="https://apps.apple.com/app/ntfy/id1625396347">Tải ntfy – iPhone</a></div>
-<div class="card"><details><summary>🏠 Nâng cao (tùy chọn)</summary>
-<label>Từ khóa lọc (tên đường…)</label><input type="text" id="kw" placeholder="VD: quốc lộ 62">
-<label>Khu phố / ấp của tôi</label><input type="text" id="hood" placeholder="VD: Nhơn Hậu">
-<label>Tọa độ nhà</label><input type="text" id="home" placeholder="VD: 10.5011888,106.382123">
-<small>Có tọa độ thì nút "Nhà tôi có bị cúp không?" không cần bật GPS. Trên Google Maps: chạm giữ vào nhà → sao chép tọa độ.</small></details></div>
+<div class="card"><details><summary>Nâng cao (tùy chọn)</summary>
+<label>Từ khóa lọc (tên đường…)</label><input type="text" id="kw" placeholder="VD: quốc lộ 62"></details></div>
 </div>
 <script>
 
@@ -75,7 +81,7 @@ const lab=n=>n==0?"HÔM NAY":n==1?"NGÀY MAI":"CÒN "+n+" NGÀY";
 const hhmm=t=>{const x=t.match(/\d{1,2}:\d{2}/g);return x?x.join(" – "):t};
 const isDone=i=>/đã thực hiện/i.test(i.status);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let S=Object.assign({src:"tan-an",ward:"Khánh Hậu",simple:true,kw:"",hood:"",home:"",days:"5",done:false,hour:7},JSON.parse(localStorage.getItem(LS)||"{}"));
+let S=Object.assign({src:"tan-an",ward:"Khánh Hậu",simple:true,kw:"",days:"5",done:false,hour:7},JSON.parse(localStorage.getItem(LS)||"{}"));
 let D={sources:[],prefix:""},CUR=[];
 const save=()=>localStorage.setItem(LS,JSON.stringify(S));
 const topic=()=>D.prefix+"-"+S.src+(wk(S.ward)?"-"+wk(S.ward):"")+(+S.hour==7?"":"-g"+S.hour)+(S.simple?"":"-ct");
@@ -114,28 +120,31 @@ function areaHtml(its){const mine=wk(S.ward),seen=new Set(),gs=[];
   if(!seen.has(key)){seen.add(key);gs.push({loc:m?m[2].trim():"",pl})}}));
  const me=g=>mine&&g.loc&&wk(g.loc)==mine;gs.sort((a,b)=>me(b)-me(a));
  return gs.map(g=>(g.loc?`<div class="loc ${me(g)?"mine":""}">${esc(cap(g.loc))}</div>`:gs.length>1?'<div class="loc">Khu vực khác</div>':"")+`<ul>${g.pl.map(p=>`<li>${esc(cap(p))}</li>`).join("")}</ul>`).join("")}
-function card(g,k){const dn=g.list.every(isDone),run=/đang/i.test(g.status),cl=dn?"done":g.n<=1?"hot":"warn";
+const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>';
+const lab2=n=>n==0?"Hôm nay":n==1?"Ngày mai":"Còn "+n+" ngày";
+function timeHtml(t){const x=t.match(/\d{1,2}:\d{2}/g);
+ return x&&x.length>1?`<b>${x[0]}</b><i>–</i><b>${x[1]}</b>`:`<b>${esc(hhmm(t))}</b>`}
+function card(g,k){const dn=g.list.every(isDone),cl=dn?"done":g.n<=1?"hot":"warn";
  const why=[...new Set(g.list.map(x=>x.reason).filter(Boolean))].join(" · ");
- return `<section class="card ${cl}"><span class="pill">${lab(g.n)}</span><div class="date">${dlab(g)}</div>
- <div class="time">🕐 ${esc(hhmm(g.time))}</div><span class="tag">${esc(g.status)}</span>
- <h3>Khu vực bị cúp</h3>${areaHtml(g.list)}${why?`<div class="why">🔧 ${esc(why)}</div>`:""}
- <button class="btn" onclick="chk(${k})">📍 Nhà tôi có bị cúp không?</button><div class="chk" id="chk${k}"></div></section>`}
+ return `<section class="card ${cl}"><div class="head"><span class="when">${lab2(g.n)}</span><span class="tag">${esc(g.status)}</span></div>
+ <div class="time">${timeHtml(g.time)}</div><div class="date">${dlab(g)}</div>
+ <div class="area">${areaHtml(g.list)}${why?`<div class="why">${esc(why)}</div>`:""}</div></section>`}
 function render(){
  $("tp").textContent=D.prefix?topic():"";
- {const w=D.watch||["*"],k=S.src+(wk(S.ward)?"-"+wk(S.ward):"");$("wat").textContent=w.includes("*")||w.includes(k)?"":"⚠️ Khu vực này chưa được bật thông báo (vẫn xem được lịch). Cần thêm \""+k+"\" vào biến WATCH trên GitHub."}
- $("where").textContent=(S.ward||"Cả khu vực")+(curSrc()?" · "+curSrc().name:"");
- if(!D.sources.length){$("list").innerHTML='<div class="card warn">⚠️ Chưa có dữ liệu. Vào GitHub → tab Actions → chạy "check-cup-dien" (Run workflow), chờ xanh rồi mở lại trang.</div>';return}
+ {const w=D.watch||["*"],k=S.src+(wk(S.ward)?"-"+wk(S.ward):"");$("wat").textContent=w.includes("*")||w.includes(k)?"":"Khu vực này chưa được bật thông báo (vẫn xem được lịch). Cần thêm \""+k+"\" vào biến WATCH trên GitHub."}
+ $("where").textContent=(S.ward||"Cả khu vực")+(curSrc()?" · "+curSrc().name.replace(/^.*[–-]\s*(Thành phố|Thị xã|Huyện)\s*/i,""):"");
+ if(!D.sources.length){$("list").innerHTML='<div class="card warn">Chưa có dữ liệu. Vào GitHub → tab Actions → chạy "check-cup-dien" (Run workflow), chờ xanh rồi mở lại trang.</div>';return}
  if(!curSrc()){$("list").innerHTML='<div class="card">Chưa có dữ liệu cho khu vực này.</div>';return}
  CUR=groupRows(rows(false));
  const act=CUR.filter(g=>!g.list.every(isDone)),f=act[0];
- if(!CUR.length||!f&&!S.done){$("list").innerHTML=`<div class="card ok"><div class="banner">✅ Không có cúp điện</div><div class="sub">${esc(S.ward||"Khu vực của bạn")} · trong ${S.days} ngày tới</div></div>`;return}
- const bn=!f?"":f.n==0?"HÔM NAY có cúp điện":f.n==1?"NGÀY MAI có cúp điện":"Sắp có cúp điện (còn "+f.n+" ngày)";
- $("list").innerHTML=(f?`<div class="card ${f.n<=1?"hot":"warn"}"><div class="banner">⚠️ ${bn}</div></div>`:"")+CUR.map(card).join("")}
+ if(!CUR.length||!f&&!S.done){$("list").innerHTML=`<div class="card ok"><div class="banner" style="padding:0;margin:0 0 4px;color:var(--ok)">Không có cúp điện</div><div class="sub">${esc(S.ward||"Khu vực của bạn")} · trong ${S.days} ngày tới</div></div>`;return}
+ const bn=!f?"":f.n==0?"Hôm nay có cúp điện":f.n==1?"Ngày mai có cúp điện":"Sắp có cúp điện (còn "+f.n+" ngày)";
+ $("list").innerHTML=(f?`<div class="banner ${f.n<=1?"hot":"warn"}">${ICON}<span>${bn}</span></div>`:"")+CUR.map(card).join("")}
 function show(v){$("mainv").classList.toggle("hide",v);$("setv").classList.toggle("hide",!v);scrollTo(0,0)}
 function init(){
  $("src").innerHTML=D.sources.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join("");
  if(!curSrc()&&D.sources[0])S.src=D.sources[0].id;
- $("simple").checked=S.simple;$("src").value=S.src;$("kw").value=S.kw;$("hood").value=S.hood||"";$("home").value=S.home||"";$("days").value=S.days;$("done").checked=S.done;
+ $("simple").checked=S.simple;$("src").value=S.src;$("kw").value=S.kw;$("days").value=S.days;$("done").checked=S.done;
  const hs=D.hours&&D.hours.length?D.hours:[7];if(!hs.includes(+S.hour))S.hour=hs.includes(7)?7:hs[0];
  $("hour").innerHTML=hs.map(x=>`<option value="${x}">${x}:00 ${x<12?"sáng":x<18?"chiều":"tối"}</option>`).join("");$("hour").value=S.hour;
  wardOptions();render();
@@ -145,8 +154,6 @@ $("gear").onclick=()=>show(true);$("back").onclick=()=>{save();render();show(fal
 $("src").onchange=e=>{S.src=e.target.value;S.ward="";save();wardOptions();render()};
 $("ward").onchange=e=>{const v=e.target.value;if(v=="__x"){$("wardx").style.display="block";$("wardx").focus();S.ward=$("wardx").value}else{$("wardx").style.display="none";S.ward=v}save();render()};
 $("wardx").oninput=e=>{S.ward=e.target.value;save();render()};
-$("hood").oninput=e=>{S.hood=e.target.value;save()};
-$("home").oninput=e=>{S.home=e.target.value;save()};
 $("simple").onchange=e=>{S.simple=e.target.checked;save();render()};
 $("kw").oninput=e=>{S.kw=e.target.value;save();render()};
 $("days").onchange=e=>{S.days=e.target.value;save();render()};
@@ -169,48 +176,6 @@ $("test").onclick=async()=>{const r=document.querySelector("#res small"),b=$("te
  try{const x=await fetch("https://ntfy.sh",{method:"POST",body:JSON.stringify({topic:t,title,message:msg,priority:4,tags:["zap"],click:PAGE,actions:[{action:"view",label:"Mở lịch cúp điện",url:PAGE,clear:true}]})});
   r.textContent=x.ok?(rs.length?"✅ Đã gửi "+rs.length+" lịch hiện có":"✅ Đã gửi tin thử (hiện chưa có lịch)")+" tới topic "+t+". Nếu điện thoại không hiện: kiểm tra app ntfy đã đăng ký đúng topic này, cho phép thông báo và đặt pin 'Không hạn chế'.":"❌ Lỗi "+x.status}
  catch(e){r.textContent="❌ Không gửi được, kiểm tra mạng."}b.disabled=false};
-const norm=s=>("-"+slug(s)+"-").replace(/-duong-/g,"-").replace(/-ql-/g,"-quoc-lo-").replace(/-tl-/g,"-tinh-lo-");
-async function getj(u){const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
- try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw 0;return await r.json()}finally{clearTimeout(t)}}
-async function geocode(la,lo){
- try{const r=await getj(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=18&accept-language=vi&lat=${la}&lon=${lo}`);if(r.address)return r}catch(e){}
- try{const f=(await getj(`https://photon.komoot.io/reverse?lat=${la}&lon=${lo}`)).features[0].properties;
-  return{address:{road:f.street||(f.osm_key=="highway"?f.name:""),suburb:f.district,quarter:f.locality,city:f.city},
-   display_name:[f.name,f.street,f.locality,f.district,f.city,f.state].filter(Boolean).join(", ")}}catch(e){}
- try{const b=await getj(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${la}&longitude=${lo}&localityLanguage=vi`);
-  const ad=(b.localityInfo&&b.localityInfo.administrative||[]).map(x=>x.name);
-  return{address:{quarter:b.locality,suburb:ad[ad.length-1]||b.city,village:b.locality,city:b.city},
-   display_name:[b.locality,b.city,b.principalSubdivision].filter(Boolean).join(", ")}}catch(e){}
- return{failed:true}}
-async function chk(k){
- const i=CUR[k],box=$("chk"+k);
- if(!navigator.geolocation){box.textContent="Trình duyệt không hỗ trợ định vị.";return}
- box.textContent="Đang lấy vị trí… (hãy cho phép truy cập vị trí)";
- try{
-  const hm=(S.home||"").match(/(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)/);let la,lo,ac=0;
-  if(hm){la=+hm[1];lo=+hm[2]}else{const p=await new Promise((ok,er)=>navigator.geolocation.getCurrentPosition(ok,er,{enableHighAccuracy:true,timeout:20000}));({latitude:la,longitude:lo,accuracy:ac}=p.coords)}
-  box.textContent="Đang tra địa chỉ…";
-  const r=await geocode(la,lo);
-  if(r.failed){box.innerHTML=`⚪ Chưa tra được địa chỉ (mạng hoặc dịch vụ bản đồ bị chặn). <a href="https://maps.google.com/?q=${la},${lo}" target="_blank">Xem vị trí trên Google Maps</a>.`;return}
-  const a=r.address||{},A=norm(i.area),W=Object.keys(i.wards||{});
-  const wardC=["suburb","city_district","quarter","village","town","municipality"].map(k=>a[k]).filter(Boolean);
-  const strongC=["road","neighbourhood","hamlet","quarter"].map(k=>a[k]).filter(Boolean);
-  const strong=[...strongC,S.hood||""].filter(Boolean).filter(v=>{const n=norm(v);return n.length>=6&&A.includes(n)});
-  let mine=wardC.map(wk),src="bản đồ";
-  if(!mine.length&&wk(S.ward)){mine=[wk(S.ward)];src="phường bạn đã chọn trong Cài đặt, vì bản đồ miễn phí không cho biết phường"}
-  const wardOK=mine.some(w=>W.includes(w));
-  let rest=slug(i.area);W.forEach(w=>{rest=rest.split(w).join(" ")});
-  const wide=!rest.split("-").filter(x=>x&&!["phuong","xa","tinh","tay","ninh","thanh","pho","tp","va","huyen","thi","tran","long","an"].includes(x)).length;
-  let v,sub="";
-  if(strong.length){v="🔴 <b>Nhà bạn nằm trong khu vực cúp điện.</b>";sub="Khớp: "+esc(strong.join(", "))}
-  else if(wardOK&&wide)v="🔴 <b>Cả phường của bạn bị cúp điện.</b>";
-  else if(wardOK){v="🟡 <b>Cùng phường, chưa rõ nhà bạn có bị cúp không.</b>";sub="Lịch chỉ áp dụng cho một số đường/khu phố. Hãy xem danh sách phía trên"+(S.hood?"":" hoặc điền “Khu phố của tôi” trong Cài đặt")+"."}
-  else if(!W.length)v="⚪ <b>Lịch không ghi rõ phường nên chưa xác định được.</b>";
-  else if(!mine.length)v="⚪ <b>Chưa xác định được vị trí.</b> Hãy chọn phường và nhập tọa độ nhà trong Cài đặt.";
-  else v="🟢 <b>Nhà bạn không thuộc khu vực cúp điện.</b>";
-  box.innerHTML=`${v}${sub?"<br><small>"+sub+"</small>":""}<details><summary><small>Căn cứ</small></summary><small>Vị trí: ${esc(r.display_name||"không rõ")} (${hm?"tọa độ nhà đã lưu":"GPS ~"+Math.round(ac)+"m"}). Phường xác định theo: ${src}. Chỉ mang tính tham khảo.</small></details>`;
- }catch(e){box.textContent=e&&e.code==1?"Bạn chưa cho phép truy cập vị trí.":"Không kiểm tra được vị trí ("+(e.message||"lỗi")+")."}
-}
 fetch("data.json?"+Date.now()).then(r=>r.json()).then(d=>{D=d;$("upd").textContent="Cập nhật lúc "+d.updated;init()})
  .catch(()=>{$("list").textContent="Chưa có dữ liệu. Hãy chạy workflow trong tab Actions."});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
