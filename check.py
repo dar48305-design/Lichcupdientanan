@@ -81,6 +81,19 @@ def build_simple(hits):
             seen.add(l); out.append(l)
     return "\n".join(out) + "\n\nBấm để xem chi tiết."
 
+def clip(msg, limit=3800):
+    """ntfy từ chối tin > 4096 byte -> cắt gọn ở ranh giới dòng."""
+    if len(msg.encode("utf-8")) <= limit:
+        return msg
+    lines, out, size = msg.split("\n"), [], 0
+    tail = "\n…(còn nữa, bấm để xem đầy đủ)"
+    for ln in lines:
+        b = len((ln + "\n").encode("utf-8"))
+        if size + b > limit - len(tail.encode("utf-8")):
+            break
+        out.append(ln); size += b
+    return "\n".join(out).rstrip() + tail
+
 def pages_url():
     r = os.environ.get("GITHUB_REPOSITORY", "")
     return f"https://{r.split('/')[0]}.github.io/{r.split('/')[1]}/" if "/" in r else None
@@ -91,7 +104,16 @@ def notify(topic, title, msg, urgent):
     if pages_url():
         body["click"] = pages_url()
         body["actions"] = [{"action": "view", "label": "Mở lịch cúp điện", "url": pages_url(), "clear": True}]
-    requests.post("https://ntfy.sh", timeout=30, json=body).raise_for_status()
+    body["message"] = clip(msg)
+    for attempt in range(3):
+        r = requests.post("https://ntfy.sh", timeout=30, json=body)
+        if r.status_code == 429:               # bị giới hạn tốc độ -> chờ rồi thử lại
+            time.sleep(int(r.headers.get("Retry-After", 10)) + 1)
+            continue
+        if not r.ok:
+            raise RuntimeError(f"HTTP {r.status_code}: {r.text[:200]}")
+        return
+    raise RuntimeError("HTTP 429: vẫn bị giới hạn sau 3 lần thử")
 
 def main():
     now = dt.datetime.now(TZ); today = now.date()
@@ -147,6 +169,7 @@ def main():
                 try:
                     notify(tt, title, body, n0 <= 1)
                     state["day"][tt] = str(today); state["seen"][tt] = keys; sent += 1
+                    time.sleep(0.4)
                 except Exception as e:
                     print("Lỗi gửi", tt, e)
     state["seen"] = {t: k for t, k in state["seen"].items() if t in names}
