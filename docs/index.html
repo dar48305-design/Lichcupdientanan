@@ -30,6 +30,9 @@ small{opacity:.7}summary{font-weight:600;cursor:pointer}
 <label>Phường / xã của bạn</label><select id="ward"></select>
 <input type="text" id="wardx" placeholder="Nhập tên phường/xã" style="display:none;margin-top:8px">
 <label>Từ khóa thêm (tên đường, khu phố… tùy chọn)</label><input type="text" id="kw" placeholder="VD: quốc lộ 62">
+<label>Khu phố / ấp của tôi (tùy chọn)</label><input type="text" id="hood" placeholder="VD: Nhơn Hậu">
+<label>Vị trí nhà (tùy chọn, dán tọa độ)</label><input type="text" id="home" placeholder="VD: 10.5011888,106.382123">
+<small>Có tọa độ nhà thì nút kiểm tra vị trí không cần bật GPS. Trên Google Maps: chạm giữ vào nhà bạn → sao chép tọa độ.</small>
 <label>Xem lịch trong vòng</label><select id="days"><option value="1">1 ngày</option><option value="2">2 ngày</option><option value="3">3 ngày</option><option value="5">5 ngày</option><option value="7">7 ngày</option></select>
 <div class="row"><input type="checkbox" id="done"><label for="done" style="margin:0">Hiện cả lịch đã thực hiện</label></div>
 </details></div>
@@ -50,7 +53,7 @@ const lab=n=>n==0?"HÔM NAY":n==1?"NGÀY MAI":"CÒN "+n+" NGÀY";
 const hhmm=t=>{const x=t.match(/\d{1,2}:\d{2}/g);return x?x.join(" – "):t};
 const isDone=i=>/đã thực hiện/i.test(i.status);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let S=Object.assign({src:"tan-an",ward:"Khánh Hậu",kw:"",days:"5",done:false},JSON.parse(localStorage.getItem(LS)||"{}"));
+let S=Object.assign({src:"tan-an",ward:"Khánh Hậu",kw:"",hood:"",home:"",days:"5",done:false},JSON.parse(localStorage.getItem(LS)||"{}"));
 let D={sources:[],prefix:""},CUR=[];
 const save=()=>localStorage.setItem(LS,JSON.stringify(S));
 const topic=()=>D.prefix+"-"+S.src+(wk(S.ward)?"-"+wk(S.ward):"");
@@ -94,7 +97,7 @@ function render(){
 function init(){
  $("src").innerHTML=D.sources.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join("");
  if(!curSrc()&&D.sources[0])S.src=D.sources[0].id;
- $("src").value=S.src;$("kw").value=S.kw;$("days").value=S.days;$("done").checked=S.done;
+ $("src").value=S.src;$("kw").value=S.kw;$("hood").value=S.hood||"";$("home").value=S.home||"";$("days").value=S.days;$("done").checked=S.done;
  wardOptions();
  if(localStorage.getItem(LS))$("set").open=false;
  render();
@@ -102,6 +105,8 @@ function init(){
 $("src").onchange=e=>{S.src=e.target.value;S.ward="";save();wardOptions();render()};
 $("ward").onchange=e=>{const v=e.target.value;if(v=="__x"){$("wardx").style.display="block";$("wardx").focus();S.ward=$("wardx").value}else{$("wardx").style.display="none";S.ward=v}save();render()};
 $("wardx").oninput=e=>{S.ward=e.target.value;save();render()};
+$("hood").oninput=e=>{S.hood=e.target.value;save()};
+$("home").oninput=e=>{S.home=e.target.value;save()};
 $("kw").oninput=e=>{S.kw=e.target.value;save();render()};
 $("days").onchange=e=>{S.days=e.target.value;save();render()};
 $("done").onchange=e=>{S.done=e.target.checked;save();render()};
@@ -138,15 +143,15 @@ async function chk(k){
  if(!navigator.geolocation){box.textContent="Trình duyệt không hỗ trợ định vị.";return}
  box.textContent="Đang lấy vị trí… (hãy cho phép truy cập vị trí)";
  try{
-  const p=await new Promise((ok,er)=>navigator.geolocation.getCurrentPosition(ok,er,{enableHighAccuracy:true,timeout:20000}));
-  const {latitude:la,longitude:lo,accuracy:ac}=p.coords;
+  const hm=(S.home||"").match(/(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)/);let la,lo,ac=0;
+  if(hm){la=+hm[1];lo=+hm[2]}else{const p=await new Promise((ok,er)=>navigator.geolocation.getCurrentPosition(ok,er,{enableHighAccuracy:true,timeout:20000}));({latitude:la,longitude:lo,accuracy:ac}=p.coords)}
   box.textContent="Đang tra địa chỉ…";
   const r=await geocode(la,lo);
   if(r.failed){box.innerHTML=`⚠️ Lấy được vị trí nhưng không tra được địa chỉ (dịch vụ bản đồ bị chặn hoặc mất mạng). <a href="https://maps.google.com/?q=${la},${lo}" target="_blank">Xem vị trí của bạn trên Google Maps</a> rồi đối chiếu với tên đường ở trên.`;return}
   const a=r.address||{},A=norm(i.area),W=Object.keys(i.wards||{});
   const wardC=["suburb","city_district","quarter","village","town","municipality"].map(k=>a[k]).filter(Boolean);
   const strongC=["road","neighbourhood","hamlet","quarter"].map(k=>a[k]).filter(Boolean);
-  const strong=strongC.filter(v=>{const n=norm(v);return n.length>6&&A.includes(n)});
+  const strong=[...strongC,S.hood||""].filter(Boolean).filter(v=>{const n=norm(v);return n.length>=6&&A.includes(n)});
   let mine=wardC.map(wk),src="bản đồ";
   if(!mine.length&&wk(S.ward)){mine=[wk(S.ward)];src="phường bạn đã chọn trong Cài đặt, vì bản đồ miễn phí không cho biết phường"}
   const wardOK=mine.some(w=>W.includes(w));
@@ -159,7 +164,7 @@ async function chk(k){
   else if(!W.length)v="❓ Lịch không ghi rõ phường/xã nên không thể so sánh tự động.";
   else if(!mine.length)v="❓ Không xác định được phường/xã của vị trí hiện tại. Hãy chọn phường trong Cài đặt rồi thử lại.";
   else v="❌ <b>Có vẻ không thuộc phường/xã trong lịch</b> ("+esc(Object.values(i.wards).join(", "))+").";
-  box.innerHTML=`${v}<br><small>Vị trí: ${esc(r.display_name||"không rõ")} (sai số ~${Math.round(ac)}m). Kết quả chỉ mang tính tham khảo: dữ liệu bản đồ có thể chưa cập nhật tên phường mới sau sáp nhập.</small>`;
+  box.innerHTML=`${v}<br><small>Vị trí: ${esc(r.display_name||"không rõ")} (${hm?"vị trí nhà đã lưu":"sai số ~"+Math.round(ac)+"m"}). Kết quả chỉ mang tính tham khảo: dữ liệu bản đồ có thể chưa cập nhật tên phường mới sau sáp nhập.</small>`;
  }catch(e){box.textContent=e&&e.code==1?"Bạn chưa cho phép truy cập vị trí.":"Không kiểm tra được vị trí ("+(e.message||"lỗi")+")."}
 }
 fetch("data.json?"+Date.now()).then(r=>r.json()).then(d=>{D=d;$("upd").textContent="Cập nhật: "+d.updated;init()})
