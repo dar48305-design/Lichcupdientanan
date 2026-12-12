@@ -73,6 +73,14 @@ def build(hits, today):
         out.append(f'🕐 {hhmm(i["time"])}\n🏘 {", ".join(i["wards"].values()) or "—"}\n📍 {area}\n🔧 {i["reason"]}\n')
     return "\n".join(out).strip()
 
+def build_simple(hits):
+    seen, out = set(), []
+    for _, i in hits:
+        l = f'{WD[i["date"].weekday()]} {i["date"]:%d/%m}: {hhmm(i["time"])}'
+        if l not in seen:
+            seen.add(l); out.append(l)
+    return "\n".join(out) + "\n\nBấm để xem chi tiết."
+
 def pages_url():
     r = os.environ.get("GITHUB_REPOSITORY", "")
     return f"https://{r.split('/')[0]}.github.io/{r.split('/')[1]}/" if "/" in r else None
@@ -122,20 +130,25 @@ def main():
     os.makedirs("docs", exist_ok=True)
     json.dump({"updated": now.strftime("%d/%m/%Y %H:%M"), "prefix": PREFIX, "sources": out},
               open(DATA, "w"), ensure_ascii=False, separators=(",", ":"))
-    sent = 0
+    sent, names = 0, set()
     for t, v in topics.items():
         hits = sorted(v["hits"], key=lambda h: h[1]["date"])
         keys = sorted({f'{i["date"]}|{i["time"]}|{i["area"]}' for _, i in hits})
-        new = [k for k in keys if k not in state["seen"].get(t, [])]
-        if state["day"].get(t) != str(today) or new:
-            n0 = (hits[0][1]["date"] - today).days
-            title = f'Cúp điện {when_label(n0).lower()} · {v["label"]} ({len(hits)} lịch)'
-            try:
-                notify(t, title, build(hits, today), n0 <= 1)
-                state["day"][t] = str(today); state["seen"][t] = keys; sent += 1
-            except Exception as e:
-                print("Lỗi gửi", t, e)
-    state["seen"] = {t: k for t, k in state["seen"].items() if t in topics}
+        n0 = (hits[0][1]["date"] - today).days
+        title = f'Cúp điện {when_label(n0).lower()} · {v["label"]}'
+        variants = [(t, build_simple(hits))]                 # bản đơn giản (mặc định)
+        if t not in LEGACY.values():
+            variants.append((t + "-ct", build(hits, today)))  # bản chi tiết
+        for tt, body in variants:
+            names.add(tt)
+            new = [k for k in keys if k not in state["seen"].get(tt, [])]
+            if state["day"].get(tt) != str(today) or new:
+                try:
+                    notify(tt, title, body, n0 <= 1)
+                    state["day"][tt] = str(today); state["seen"][tt] = keys; sent += 1
+                except Exception as e:
+                    print("Lỗi gửi", tt, e)
+    state["seen"] = {t: k for t, k in state["seen"].items() if t in names}
     json.dump(state, open(STATE, "w"), ensure_ascii=False)
     print(f"{ok}/{len(sources)} nguồn, {len(topics)} topic có lịch, đã gửi {sent}")
 
