@@ -40,13 +40,16 @@ def fetch(url):
 def parse(text):
     items = []
     for blk in text.split("Điện lực:")[1:]:
-        g = lambda k: (re.search(k + r":\s*\n?(.+)", blk) or [None, ""])[1].strip()
-        m = re.search(r"(\d+) tháng (\d+) năm (\d+)", blk)
+        b = re.sub(r"\s+", " ", blk)   # gộp dòng: web tách "Từ", "07:30", "đến", "16:00" thành nhiều dòng
+        m = re.search(r"(\d+) tháng (\d+) năm (\d+)", b)
         if not m:
             continue
         d, mo, y = map(int, m.groups())
-        items.append(dict(date=dt.date(y, mo, d), time=g("Thời gian"), area=g("Khu vực"),
-                          reason=g("Lý do"), status=g("Trạng thái")))
+        f = lambda p: (re.search(p, b) or [None, ""])[1].strip()
+        st = re.search(r"Trạng thái:\s*(Đã duyệt|Đã thực hiện|Đang thực hiện|Chờ duyệt|Hủy|Huỷ|\S+(?: \S+)?)", b)
+        items.append(dict(date=dt.date(y, mo, d), time=f(r"Thời gian:\s*(.*?)\s*Khu vực:"),
+                          area=f(r"Khu vực:\s*(.*?)\s*Lý do:"), reason=f(r"Lý do:\s*(.*?)\s*Trạng thái:"),
+                          status=st.group(1) if st else ""))
     return items
 
 def notify(topic, title, msg, urgent):
@@ -97,7 +100,7 @@ def main():
                 when = "HÔM NAY" if n == 0 else ("NGÀY MAI" if n == 1 else f"còn {n} ngày")
                 lines.append(f'{i["date"]:%d/%m} ({when}) {i["time"]}\n{i["area"]}\n{i["reason"]}')
             try:
-                notify(t, "⚡ Sắp cúp điện khu vực của bạn", "\n\n".join(lines),
+                notify(t, "Sắp cúp điện khu vực của bạn", "\n\n".join(lines),
                        (hits[0][1]["date"] - today).days <= 1)
                 state["day"][t] = str(today); state["seen"][t] = keys; sent += 1
             except Exception as e:
