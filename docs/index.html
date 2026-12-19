@@ -42,12 +42,12 @@ select,input[type=text]{width:100%;padding:12px;min-height:50px;border-radius:12
 .row{display:flex;gap:12px;align-items:center;margin-top:14px}.row label{margin:0}
 input[type=checkbox]{width:26px;height:26px;flex:none}
 small,.small{font-size:.88rem;color:var(--sub)}summary{font-weight:800;font-size:1.05rem;cursor:pointer;min-height:44px;display:flex;align-items:center}
-.hide{display:none}.upd{text-align:center;margin-top:20px}
+.stale{background:var(--tint-warn);color:var(--warn);border-radius:12px;padding:10px 14px;margin:0 0 14px;font-weight:700;font-size:.95rem}.hide{display:none}.upd{text-align:center;margin-top:20px}
 :focus-visible{outline:3px solid var(--pri);outline-offset:2px}
 </style></head><body>
 <div id="mainv">
 <div class="top"><div><h1>Lịch cúp điện</h1><div class="sub" id="where"></div></div><button class="gear" id="gear">Cài đặt</button></div>
-<div id="list">Đang tải…</div><p class="small upd" id="upd"></p>
+<div id="stale"></div><div id="list">Đang tải…</div><p class="small upd" id="upd"></p>
 </div>
 <div id="setv" class="hide">
 <div class="top"><h1>Cài đặt</h1></div>
@@ -130,6 +130,7 @@ function card(g,k){const dn=g.list.every(isDone),cl=dn?"done":g.n<=1?"hot":"warn
  <div class="time">${timeHtml(g.time)}</div><div class="date">${dlab(g)}</div>
  <div class="area">${areaHtml(g.list)}${why?`<div class="why">${esc(why)}</div>`:""}</div></section>`}
 function render(){
+ $("stale").innerHTML=window.AGE>3?`<div class="stale">Dữ liệu đã cũ (${Math.floor(window.AGE)} giờ trước), có thể chưa chính xác. Hãy kiểm tra lại trang nguồn.</div>`:"";
  $("tp").textContent=D.prefix?topic():"";
  {const w=D.watch||["*"],k=S.src+(wk(S.ward)?"-"+wk(S.ward):"");$("wat").textContent=w.includes("*")||w.includes(k)?"":"Khu vực này chưa được bật thông báo (vẫn xem được lịch). Cần thêm \""+k+"\" vào biến WATCH trên GitHub."}
  $("where").textContent=(S.ward||"Cả khu vực")+(curSrc()?" · "+curSrc().name.replace(/^.*[–-]\s*(Thành phố|Thị xã|Huyện)\s*/i,""):"");
@@ -176,7 +177,7 @@ $("test").onclick=async()=>{const r=document.querySelector("#res small"),b=$("te
  try{const x=await fetch("https://ntfy.sh",{method:"POST",body:JSON.stringify({topic:t,title,message:msg,priority:4,tags:["zap"],click:PAGE,actions:[{action:"view",label:"Mở lịch cúp điện",url:PAGE,clear:true}]})});
   r.textContent=x.ok?(rs.length?"✅ Đã gửi "+rs.length+" lịch hiện có":"✅ Đã gửi tin thử (hiện chưa có lịch)")+" tới topic "+t+". Nếu điện thoại không hiện: kiểm tra app ntfy đã đăng ký đúng topic này, cho phép thông báo và đặt pin 'Không hạn chế'.":"❌ Lỗi "+x.status}
  catch(e){r.textContent="❌ Không gửi được, kiểm tra mạng."}b.disabled=false};
-fetch("data.json?"+Date.now()).then(r=>r.json()).then(d=>{D=d;$("upd").textContent="Cập nhật lúc "+d.updated;init()})
+fetch("data.json?"+Date.now()).then(r=>r.json()).then(d=>{D=d;$("upd").textContent="Cập nhật lúc "+d.updated;window.AGE=d.ts?(Date.now()/1000-d.ts)/3600:0;init()})
  .catch(()=>{$("list").textContent="Chưa có dữ liệu. Hãy chạy workflow trong tab Actions."});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
 </script></body></html>
