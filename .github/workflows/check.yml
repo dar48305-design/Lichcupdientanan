@@ -2,9 +2,12 @@ name: check-cup-dien
 on:
   workflow_dispatch:
   schedule:
-    - cron: "10 * * * *"
+    - cron: "17,47 * * * *"
 permissions:
   contents: write
+concurrency:
+  group: check-cup-dien
+  cancel-in-progress: false
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -19,4 +22,4 @@ jobs:
       - run: |
           git config user.name bot && git config user.email bot@example.com
           git add state.json docs/data.json || true
-          git diff --cached --quiet || (git commit -m "update" && git push)
+          git diff --cached --quiet || (git commit -m "update" && git pull --rebase -X theirs && git push)
