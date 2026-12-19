@@ -5,6 +5,7 @@ from bs4 import BeautifulSoup
 
 PREFIX = "cupdien-2fd8f52a4c"   # tiền tố topic ntfy (giữ bí mật tương đối, đừng đổi nếu đã chia sẻ)
 DAYS_AHEAD = 5                  # báo trước tối đa bao nhiêu ngày
+GRACE_HOURS = 24                # mục đã thấy mà nguồn tạm thiếu: giữ lại tối đa bấy nhiêu giờ
 KEEP_DAYS = 7                   # số ngày lưu vào data.json cho trang web
 STATE, DATA = "state.json", "docs/data.json"
 # topic cũ vẫn tiếp tục nhận tin: (nguồn, phường) -> topic
@@ -124,18 +125,38 @@ def main():
     state = json.load(open(STATE)) if os.path.exists(STATE) else {}
     if not isinstance(state.get("seen"), dict):
         state = {"day": {}, "seen": {}}
-    old = {}
+    old, old_full = {}, {}
     if os.path.exists(DATA):
-        try: old = {x["id"]: x.get("wards", {}) for x in json.load(open(DATA, encoding="utf-8"))["sources"]}
+        try:
+            _prev = json.load(open(DATA, encoding="utf-8"))["sources"]
+            old = {x["id"]: x.get("wards", {}) for x in _prev}
+            old_full = {x["id"]: x for x in _prev}
         except Exception: pass
     out, topics, ok = [], {}, 0
     for s in sources:
         try:
-            items = parse(fetch(s["url"])); ok += 1
+            items = parse(fetch(s["url"]))
+            if not items:
+                raise ValueError("đọc ra 0 mục (trang lỗi hoặc đổi giao diện)")
+            ok += 1
         except Exception as e:
-            print("Lỗi", s["id"], e); continue
+            print("Lỗi", s["id"], e)
+            if s["id"] in old_full:            # giữ nguyên dữ liệu lần trước của nguồn này
+                out.append(old_full[s["id"]])
+            continue
         time.sleep(1)
         items = [i for i in items if 0 <= (i["date"] - today).days <= KEEP_DAYS]
+        have = {f'{i["date"]}|{i["time"]}|{i["area"]}' for i in items}
+        for o in old_full.get(s["id"], {}).get("items", []):
+            try: od = dt.date.fromisoformat(o["date"])
+            except Exception: continue
+            if od < today or f'{od}|{o["time"]}|{o["area"]}' in have:
+                continue
+            if "hủy" in o.get("status", "").lower() or "huỷ" in o.get("status", "").lower():
+                continue
+            gone = dt.datetime.fromisoformat(o["gone_since"]) if o.get("gone_since") else now
+            if (now - gone).total_seconds() <= GRACE_HOURS * 3600:
+                items.append(dict(o, date=od, gone_since=gone.isoformat()))
         wd = {**SEED.get(s["id"], {}), **old.get(s["id"], {})}
         for i in items:
             i["wards"] = wards(i["area"]); wd.update(i["wards"])
@@ -154,7 +175,7 @@ def main():
     if not ok:
         sys.exit("Không đọc được nguồn nào - có thể web đổi giao diện")
     os.makedirs("docs", exist_ok=True)
-    json.dump({"updated": now.strftime("%d/%m/%Y %H:%M"), "prefix": PREFIX, "hours": SLOTS, "watch": WATCH, "sources": out},
+    json.dump({"updated": now.strftime("%d/%m/%Y %H:%M"), "ts": int(now.timestamp()), "prefix": PREFIX, "hours": SLOTS, "watch": WATCH, "sources": out},
               open(DATA, "w"), ensure_ascii=False, separators=(",", ":"))
     sent, names = 0, set()
     for t, v in topics.items():
